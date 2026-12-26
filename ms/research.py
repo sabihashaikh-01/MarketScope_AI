@@ -13,10 +13,10 @@ SECTIONS = {
 
 def secret(name, default=""):
     try:
-        if name in st.secrets: return st.secrets[name]
+        if name in st.secrets: return str(st.secrets[name]).strip()
     except Exception:
         pass
-    return os.getenv(name, default)
+    return os.getenv(name, default).strip()
 
 def valid_url(url):
     p = urlparse(str(url))
@@ -51,10 +51,14 @@ def search(query):
     return r.json()["results"]
 
 def gemini(prompt):
-    model = secret("GEMINI_MODEL", "gemini-flash-latest")
-    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": secret("GEMINI_API_KEY")}, timeout=90,
-        json={"contents":[{"parts":[{"text":prompt}]}]})
+    models = [secret("GEMINI_MODEL") or "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
+    for i, model in enumerate(models):
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": secret("GEMINI_API_KEY")}, timeout=90,
+            json={"contents":[{"parts":[{"text":prompt}]}]})
+        # A missing, busy or rate-limited model: try the next one
+        if r.status_code not in (404, 429, 500, 503) or i == len(models) - 1:
+            break
     r.raise_for_status()
     return "".join(p.get("text","") for p in r.json()["candidates"][0]["content"]["parts"])
 
