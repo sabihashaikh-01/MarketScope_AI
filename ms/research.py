@@ -66,15 +66,26 @@ def groq(prompt):
     return r.json()["choices"][0]["message"]["content"]
 
 def generate(prompt, providers=None):
-    providers = providers or [(n,f) for n,f in (("Gemini",gemini),("Groq",groq))
-        if secret(n.upper()+"_API_KEY") and (n != "Groq" or secret("GROQ_MODEL"))]
+    providers = providers or [(n, f) for n, f in (("Gemini", gemini), ("Groq", groq))
+        if secret(n.upper() + "_API_KEY") and (n != "Groq" or secret("GROQ_MODEL"))]
+    errors = []
     for name, call in providers:
         try:
             text = call(prompt)
-            if text: return text.replace("![", "["), name
+            if text:
+                return text.replace("![", "["), name
+            errors.append(f"{name}: empty reply")
         except Exception as e:
-            logging.warning("%s failed: %s", name, type(e).__name__)
-    raise RuntimeError("No AI provider succeeded. Check keys and model names in Settings.")
+            res = getattr(e, "response", None)
+            detail = type(e).__name__
+            if res is not None:
+                try:
+                    detail = f"HTTP {res.status_code}, {res.json()['error']['message'][:200]}"
+                except Exception:
+                    detail = f"HTTP {res.status_code}"
+            logging.warning("%s failed: %s", name, detail)
+            errors.append(f"{name}: {detail}")
+    raise RuntimeError("No AI provider succeeded. " + ("; ".join(errors) or "No key was found."))
 
 def research(r, section):
     query, brief = SECTIONS[section]
