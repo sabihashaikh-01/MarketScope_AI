@@ -1,28 +1,31 @@
-import streamlit as st
-
 CSS = """<style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Manrope:wght@400;600&display=swap');
-.stApp{font-family:'Manrope',sans-serif;background-color:#0C1724;
- background-image:linear-gradient(rgba(127,176,168,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,176,168,.06) 1px,transparent 1px);background-size:56px 56px}
-.stApp h1,.stApp h2,.stApp h3{font-family:'Fraunces',Georgia,serif;font-weight:300;letter-spacing:-.02em}
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Karla:wght@400;500;700&display=swap');
+.stApp{background:#F3F7F2;color:#14332E}
+.stApp p,.stApp label,.stApp input,.stApp button{font-family:'Karla',sans-serif}
+.stApp h1,.stApp h2,.stApp h3{font-family:'Syne',sans-serif;font-weight:800;color:#14332E;letter-spacing:-.03em}
+.stApp h2,.stApp h3{border-bottom:3px solid #F2B134;display:inline-block}
+header[data-testid="stHeader"]{background:#F3F7F2;border-bottom:2px solid #14332E}
 .block-container{max-width:1120px;padding-top:5rem}
-.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:3rem;align-items:center;padding:1.5rem 0 3rem}
-.hero h1{font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;padding:0;margin:0 0 1.5rem}
-.hero h1 i{color:#D2A960}.hero p{color:#A9B6C2;max-width:32rem;line-height:1.8}
-.rose{width:100%;max-width:330px;justify-self:end;animation:turn 1.4s cubic-bezier(.2,.8,.2,1)}
-@keyframes turn{from{transform:rotate(-70deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.rose{animation:none}}
-.route{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #D2A960;margin-bottom:2rem}
-.route div{padding:1rem 1rem 0 0;color:#A9B6C2;position:relative}
-.route div:before{content:"";position:absolute;top:-5px;width:9px;height:9px;background:#D2A960;transform:rotate(45deg)}
-.route b{display:block;color:#EFE6D4;font:500 1.35rem 'Fraunces',serif}
-[data-testid="stMetric"]{border-left:2px solid #D2A960;padding-left:1rem}
-.stButton button,.stDownloadButton button{border-radius:0;border:1px solid #D2A960}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.rose{justify-self:center;max-width:220px}.route{grid-template-columns:1fr 1fr}}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:center;background:#fff;border:2px solid #14332E;border-radius:4px 80px 4px 4px;box-shadow:10px 10px 0 #14332E;padding:3rem;margin-bottom:3rem}
+.stApp .hero h1{font-size:clamp(2.3rem,5vw,4.3rem);line-height:1.02;margin:0 0 1rem;padding:0}
+.hero h1 i{font-style:normal;background:linear-gradient(transparent 62%,#F2B134 62%)}
+.hero p{font-size:1.15rem;line-height:1.7;max-width:31rem}
+.rose{width:100%;max-width:310px;justify-self:end}
+.route{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem}
+.route div{border:2px solid #14332E;border-top-width:14px;border-radius:14px 14px 3px 3px;background:#fff;padding:1rem}
+.route div:nth-child(2){background:#FDF0CC}.route div:nth-child(3){background:#DCEFE6}.route div:nth-child(4){background:#FBE0D6}
+.route b{display:block;font:800 1.3rem 'Syne',sans-serif}
+.stButton button,.stDownloadButton button{border:2px solid #14332E;border-radius:40px;background:#fff;box-shadow:4px 4px 0 #14332E;transition:transform .12s,box-shadow .12s}
+.stButton button:hover,.stDownloadButton button:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #14332E}
+.stButton button[kind="primary"]{background:#C4431F;color:#fff}.stButton button[kind="primary"] p{color:#fff}
+[data-testid="stMetric"]{background:#fff;border:2px solid #14332E;border-radius:4px 28px 4px 4px;padding:1rem}
+.foot{margin-top:4rem;border-top:2px solid #14332E;padding-top:1rem;text-align:center;font-size:.9rem}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:1.5rem}.rose{justify-self:center;max-width:210px}.route{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.stButton button{transition:none}}
 </style>"""
 
-ROSE = ('<svg class="rose" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#7FB0A8">'
- '<circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="70" stroke-dasharray="1 6" stroke-width="5"/>'
- '<path d="M100 4v192M4 100h192M32 32l136 136M168 32L32 168" opacity=".3"/>'
- '<path d="M100 14L114 100H86Z" fill="#D2A960" stroke="none"/><path d="M100 186L86 100H114Z" fill="#7FB0A8" stroke="none"/>'
- '<path d="M36 130l32-22 24 10 36-42 32-12" stroke="#EFE6D4" stroke-width="2"/><circle cx="100" cy="100" r="6" fill="#0C1724" stroke="#EFE6D4"/></svg>')
+ROSE = ('<svg class="rose" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#14332E" stroke-width="2">'
+ '<path fill="#DCEFE6" d="M28 60C50 10 130 6 168 46s30 108-20 132-116 8-132-30 -6-60 12-88Z"/>'
+ '<path d="M48 70c18-34 76-38 100-10s18 72-18 88-78 4-88-22-4-38 6-56Z"/><path d="M70 82c14-18 46-20 60-4s10 42-12 50-44 2-50-14-4-20 2-32Z"/>'
+ '<circle cx="104" cy="98" r="34" fill="#fff" stroke-width="5"/><path d="M128 123l40 42" stroke-width="12" stroke-linecap="round"/>'
+ '<path d="M84 110l14-14 11 8 19-23" stroke="#C4431F" stroke-width="5"/><circle cx="128" cy="81" r="6" fill="#F2B134"/></svg>')
