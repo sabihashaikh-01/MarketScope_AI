@@ -9,7 +9,7 @@ from ms.finance import FIELDS, RATIOS, analyse, clean
 from ms.research import SECTIONS, coverage, link_status, research, secret, generate
 
 def brief():
-    st.markdown('<div class="hero"><div><h1>Chart the company <i>before</i> you judge it.</h1><p>MarketScope AI turns figures and web evidence into a research dossier you can trace, challenge and export.</p></div>'+theme.ROSE+'</div>'
+    st.markdown('<div class="hero"><div><h1>See the business <i>behind</i> the name.</h1><p>MarketScope AI turns figures and web evidence into a research dossier you can trace, challenge and export.</p></div>'+theme.ROSE+'</div>'
       '<div class="route"><div><b>Gather</b>Collect sources and analysis</div><div><b>Quantify</b>Calculate the ratios</div><div><b>Verify</b>Review every source</div><div><b>Publish</b>Export the dossier</div></div>', unsafe_allow_html=True)
     a, b = st.columns(2)
     if a.button("Explore the demo dossier", type="primary"):
