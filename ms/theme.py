@@ -22,6 +22,15 @@ header[data-testid="stHeader"]{background:#F3F7F2;border-bottom:2px solid #14332
 .foot{margin-top:4rem;border-top:2px solid #14332E;padding-top:1rem;text-align:center;font-size:.9rem}
 @media(max-width:700px){.hero{grid-template-columns:1fr;padding:1.5rem}.rose{justify-self:center;max-width:210px}.route{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.stButton button{transition:none}}
+@media(prefers-reduced-motion:no-preference){
+ .hero{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+ .route div{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+ .route div:nth-child(1){animation-delay:.3s}.route div:nth-child(2){animation-delay:.45s}
+ .route div:nth-child(3){animation-delay:.6s}.route div:nth-child(4){animation-delay:.75s}
+ .rose{animation:pop 1s .25s cubic-bezier(.3,1.5,.5,1) both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(32px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-25deg)}}
 </style>"""
 
 ROSE = ('<svg class="rose" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#14332E" stroke-width="2">'
