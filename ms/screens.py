@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 from ms import dossier, reports, theme
 from ms.finance import FIELDS, RATIOS, analyse, clean
-from ms.research import SECTIONS, coverage, link_status, research, secret
+from ms.research import SECTIONS, coverage, link_status, research, secret, generate
 
 def brief():
     st.markdown('<div class="hero"><div><h1>Chart the company <i>before</i> you judge it.</h1><p>MarketScope AI turns figures and web evidence into a research dossier you can trace, challenge and export.</p></div>'+theme.ROSE+'</div>'
@@ -35,6 +35,9 @@ def gather():
         st.info("Live research is off. Add a Tavily key and a Gemini key (or a Groq key and model) in the app secrets.")
     elif code:
         ready = st.text_input("Passcode for live research", type="password") == code
+    if ready and st.button("Test AI connection"):
+        try: st.success(f"{generate('Reply with OK')[1]} is working.")
+        except RuntimeError as e: st.error(str(e))
     if st.button("Run research", type="primary", disabled=not (ready and company)):
         if company != r["company"]: r = st.session_state.r = dossier.new(company)
         r.update(website=website, period=period)
@@ -47,7 +50,7 @@ def gather():
         st.markdown(r["sections"][name])
 
 def look(fig):
-    fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#EFE6D4", legend_title_text="")
+    fig.update_layout(template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#14332E", legend_title_text="")
     st.plotly_chart(fig, theme=None)
 
 def quantify():
@@ -78,9 +81,9 @@ def quantify():
         st.subheader(f"Where revenue went in {int(x.year)}")
         look(go.Figure(go.Waterfall(x=["Revenue","Direct costs","Operating costs","Interest, tax, other","Net income"],
             y=[rev,-cost,-(rev-cost-op),net-op,net], measure=["absolute"]+["relative"]*3+["total"],
-            increasing={"marker":{"color":"#7FB0A8"}}, decreasing={"marker":{"color":"#C9735B"}}, totals={"marker":{"color":"#D2A960"}})))
+            increasing={"marker":{"color":"#2F8F78"}}, decreasing={"marker":{"color":"#C4431F"}}, totals={"marker":{"color":"#D99A14"}})))
     st.subheader("Margin course")
-    fig = px.line(res, x="year", y=["Gross margin","Operating margin","Net margin"], markers=True, color_discrete_sequence=["#D2A960","#7FB0A8","#C9735B"])
+    fig = px.line(res, x="year", y=["Gross margin","Operating margin","Net margin"], markers=True, color_discrete_sequence=["#14332E","#2F8F78","#C4431F"])
     fig.update_layout(xaxis_dtick=1, yaxis_tickformat=".0%"); look(fig)
     st.subheader("Every ratio")
     pct = {n for n,v in RATIOS.items() if v[2]} | {"Revenue growth","Net income growth"}
